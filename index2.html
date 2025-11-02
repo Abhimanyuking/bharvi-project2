@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoxEmotion - Live Speech & Emotion</title>
+
+    <!-- Fonts & Icons -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --purple: #8b5cf6;
+        --pink: #ec4899;
+        --blue: #3b82f6;
+        --green: #10b981;
+        --yellow: #f59e0b;
+        --white: #ffffff;
+        --light: #f8fafc;
+        --gray: #e2e8f0;
+        --dark: #1e293b;
+        --gradient: linear-gradient(
+          135deg,
+          #8b5cf6 0%,
+          #ec4899 50%,
+          #3b82f6 100%
+        );
+        --shadow: 0 15px 35px rgba(139, 92, 246, 0.2);
+        --radius: 20px;
+        --transition: all 0.4s ease;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Poppins", sans-serif;
+        background: var(--gradient);
+        background-attachment: fixed;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        color: var(--dark);
+      }
+
+      .container {
+        width: 100%;
+        max-width: 620px;
+      }
+      .card {
+        background: var(--white);
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 3px solid #e2e8f0;
+        background-clip: padding-box;
+        position: relative;
+        animation: float 6s ease-in-out infinite;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: -3px;
+        background: var(--gradient);
+        border-radius: var(--radius);
+        z-index: -1;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 30px rgba(239, 68, 68, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        }
+      }
+      @keyframes micPulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.15);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .header {
+        background: var(--gradient);
+        padding: 32px 24px;
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      }
+      .header::after {
+        content: "";
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.3) 0%,
+          transparent 70%
+        );
+        top: -100px;
+        right: -100px;
+        border-radius: 50%;
+        animation: bubble 7s infinite;
+      }
+      @keyframes bubble {
+        0% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(-30px, 30px);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+      .header h1 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      }
+      .header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+        font-weight: 500;
+      }
+
+      .content {
+        padding: 36px;
+        background: var(--light);
+      }
+
+      .mic-container {
+        text-align: center;
+        margin: 32px 0;
+      }
+      .mic-btn {
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: var(--gradient);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        transition: var(--transition);
+        box-shadow: 0 12px 30px rgba(139, 92, 246, 0.4);
+        position: relative;
+        overflow: hidden;
+      }
+      .mic-btn:hover {
+        transform: scale(1.12) translateY(-8px);
+        box-shadow: 0 20px 40px rgba(139, 92, 246, 0.5);
+      }
+      .mic-btn.recording {
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        animation: pulse 1.5s infinite;
+      }
+
+      .mic-icon {
+        font-size: 2.6rem;
+        color: white;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      }
+      .mic-btn:hover .mic-icon {
+        transform: scale(1.1);
+      }
+      .mic-btn.recording .mic-icon {
+        animation: micPulse 1.5s infinite;
+      }
+
+      .waveform {
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        margin: 24px 0;
+      }
+      .wave-bar {
+        width: 5px;
+        background: var(--purple);
+        border-radius: 3px;
+        animation: wave 1.2s ease-in-out infinite;
+      }
+      .wave-bar:nth-child(2) {
+        animation-delay: 0.1s;
+        background: var(--pink);
+      }
+      .wave-bar:nth-child(3) {
+        animation-delay: 0.2s;
+        background: var(--blue);
+      }
+      .wave-bar:nth-child(4) {
+        animation-delay: 0.3s;
+        background: var(--green);
+      }
+      .wave-bar:nth-child(5) {
+        animation-delay: 0.4s;
+        background: var(--yellow);
+      }
+      @keyframes wave {
+        0%,
+        100% {
+          height: 15px;
+        }
+        50% {
+          height: 50px;
+        }
+      }
+
+      .status {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--dark);
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .transcript-box {
+        background: white;
+        border: 2px dashed var(--gray);
+        border-radius: 16px;
+        padding: 20px;
+        min-height: 140px;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: var(--dark);
+        margin-bottom: 16px;
+        box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.05);
+      }
+      .action-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin: 0 0 24px 0;
+        padding: 0 20px;
+      }
+      .action-btn {
+        padding: 10px 20px;
+        background: white;
+        color: var(--purple);
+        border: 2px solid var(--purple);
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: var(--transition);
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+        min-width: 110px;
+        justify-content: center;
+      }
+      .action-btn:hover {
+        background: var(--purple);
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35);
+      }
+
+      .emotion-display {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 20px;
+        background: var(--gradient);
+        border-radius: 18px;
+        color: white;
+        margin-bottom: 28px;
+        box-shadow: 0 10px 25px rgba(139, 92, 246, 0.3);
+      }
+      .emotion-icon {
+        font-size: 3rem;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      }
+      .emotion-info h3 {
+        font-size: 1.4rem;
+        margin-bottom: 6px;
+      }
+      .confidence-bar {
+        height: 12px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 6px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .confidence-fill {
+        height: 100%;
+        background: white;
+        width: 0%;
+        border-radius: 6px;
+        transition: width 0.6s ease;
+      }
+
+      .emotion-history {
+        background: var(--light);
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 28px;
+        border: 1px solid var(--gray);
+      }
+      .history-title {
+        font-weight: 600;
+        color: var(--dark);
+        margin-bottom: 12px;
+        font-size: 1rem;
+      }
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .history-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--gray);
+        font-size: 0.95rem;
+        color: var(--dark);
+      }
+      .history-item:last-child {
+        border-bottom: none;
+      }
+
+      .controls {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn {
+        padding: 14px 28px;
+        border: none;
+        border-radius: 14px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: var(--transition);
+        min-width: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      }
+      .btn-start {
+        background: linear-gradient(135deg, var(--green), #34d399);
+        color: white;
+      }
+      .btn-stop {
+        background: linear-gradient(135deg, #ef4444, #f97316);
+        color: white;
+        display: none;
+      }
+      .btn-clear {
+        background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+        color: var(--dark);
+      }
+      .btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+      }
+
+      .footer {
+        text-align: center;
+        padding: 24px;
+        background: var(--light);
+        color: var(--dark);
+        font-size: 0.9rem;
+        border-top: 1px solid var(--gray);
+      }
+      .footer a {
+        color: var(--purple);
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      @media (max-width: 480px) {
+        .header h1 {
+          font-size: 1.8rem;
+        }
+        .content {
+          padding: 24px;
+        }
+        .mic-btn {
+          width: 90px;
+          height: 90px;
+        }
+        .mic-icon {
+          font-size: 2.2rem;
+        }
+        .controls,
+        .action-row {
+          flex-direction: column;
+          align-items: center;
+        }
+        .btn,
+        .action-btn {
+          width: 100%;
+          max-width: 200px;
+        }
+        .transcript-box {
+          min-height: 120px;
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <div class="header">
+          <h1>VoxEmotion</h1>
+          <p>Live Speech & Emotion Recognition</p>
+        </div>
+
+        <div class="content">
+          <div class="mic-container">
+            <button class="mic-btn" id="micBtn">
+              <i class="fas fa-microphone-lines mic-icon"></i>
+            </button>
+            <div class="waveform">
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+              <div class="wave-bar"></div>
+            </div>
+            <div class="status" id="status">Click "Start" to begin</div>
+          </div>
+
+          <div class="transcript-box">
+            <div id="transcriptText">Your spoken words will appear here...</div>
+          </div>
+
+          <div class="action-row">
+            <button class="action-btn copy-btn" onclick="copyText()">
+              <i class="fas fa-copy"></i> Copy
+            </button>
+            <button class="action-btn export-btn" onclick="exportText()">
+              <i class="fas fa-download"></i> Export
+            </button>
+          </div>
+
+          <div class="emotion-display">
+            <div class="emotion-icon" id="emotionIcon">neutral</div>
+            <div class="emotion-info">
+              <h3 id="emotionLabel">Neutral</h3>
+              <div class="confidence-bar">
+                <div class="confidence-fill" id="confidenceFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="emotion-history">
+            <div class="history-title">Emotion History</div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn btn-start" id="startBtn">Start</button>
+            <button class="btn btn-stop" id="stopBtn">Stop</button>
+            <button class="btn btn-clear" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="footer">
+          © 2025 VoxEmotion • <a href="#">Privacy</a> • <a href="#">Support</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // === CONFIG ===
+      const GEMINI_API_KEY = "AIzaSyDUTxaiNtk4oydNzliUdVO_izRNl0J9u-Y"; // Your Key
+      const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+      // === ELEMENTS ===
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const status = document.getElementById("status");
+      const transcriptText = document.getElementById("transcriptText");
+      const emotionIcon = document.getElementById("emotionIcon");
+      const emotionLabel = document.getElementById("emotionLabel");
+      const confidenceFill = document.getElementById("confidenceFill");
+      const historyList = document.getElementById("historyList");
+      const micBtn = document.getElementById("micBtn");
+
+      let mediaRecorder;
+      let audioChunks = [];
+      let isRecording = false;
+
+      const emotionMap = {
+        happy: { icon: "happy", color: "#10b981" },
+        sad: { icon: "sad", color: "#3b82f6" },
+        angry: { icon: "angry", color: "#ef4444" },
+        calm: { icon: "calm", color: "#8b5cf6" },
+        excited: { icon: "excited", color: "#f59e0b" },
+        neutral: { icon: "neutral", color: "#94a3b8" },
+      };
+
+      // === START ===
+      startBtn.onclick = async () => {
+        if (isRecording) return;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+          });
+          mediaRecorder = new MediaRecorder(stream, { mimeType: "audio/webm" });
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+          mediaRecorder.onstop = processAudio;
+
+          mediaRecorder.start();
+          isRecording = true;
+
+          micBtn.classList.add("recording");
+          startBtn.style.display = "none";
+          stopBtn.style.display = "flex";
+          status.textContent = "Recording... Speak now! (Max 10 sec)";
+          transcriptText.textContent = "Listening...";
+
+          // Auto stop after 10 sec
+          setTimeout(() => {
+            if (isRecording) stopBtn.click();
+          }, 10000);
+        } catch (err) {
+          status.textContent = "Mic access denied!";
+          console.error(err);
+        }
+      };
+
+      // === STOP ===
+      stopBtn.onclick = () => {
+        if (!isRecording) return;
+        mediaRecorder.stop();
+        mediaRecorder.stream.getTracks().forEach((t) => t.stop());
+        isRecording = false;
+
+        micBtn.classList.remove("recording");
+        startBtn.style.display = "flex";
+        stopBtn.style.display = "none";
+        status.textContent = "Converting & sending to Gemini...";
+      };
+
+      // === PROCESS AUDIO ===
+      async function processAudio() {
+        if (!audioChunks.length) {
+          status.textContent = "No audio recorded!";
+          return;
+        }
+
+        try {
+          const webmBlob = new Blob(audioChunks, { type: "audio/webm" });
+          const wavBlob = await webmToWav(webmBlob);
+          const base64 = await blobToBase64(wavBlob);
+
+          const prompt = `
+You are a voice transcription & emotion detection AI.
+1. Transcribe the user's speech EXACTLY as spoken in English.
+2. Detect emotion from: Happy, Sad, Angry, Calm, Excited, Neutral.
+3. Give confidence score 0-100%.
+4. Return ONLY valid JSON in this format:
+   {"text": "full spoken sentence", "emotion": "Happy", "confidence": 92}
+5. Do NOT add any explanation, code block, or extra text.
+    `;
+
+          const response = await fetch(GEMINI_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [
+                {
+                  parts: [
+                    { text: prompt },
+                    {
+                      inline_data: {
+                        mime_type: "audio/wav",
+                        data: base64.split(",")[1],
+                      },
+                    },
+                  ],
+                },
+              ],
+              generationConfig: { temperature: 0, topK: 1, topP: 1 },
+            }),
+          });
+
+          if (!response.ok) throw new Error(`API Error: ${response.status}`);
+
+          const data = await response.json();
+          const rawText = data.candidates[0].content.parts[0].text.trim();
+
+          // Extract JSON safely
+          const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+          if (!jsonMatch) throw new Error("No JSON found in response");
+
+          const result = JSON.parse(jsonMatch[0]);
+
+          if (!result.text || result.text.length < 2) {
+            throw new Error("Text too short");
+          }
+
+          updateUI(result);
+        } catch (err) {
+          console.error("Error:", err);
+          status.textContent = "Failed to analyze";
+          errorMsg.textContent = "Try again. Speak 5-10 sec clearly.";
+          transcriptText.textContent = "Error occurred.";
+        }
+      }
+      // === WEBM → WAV ===
+      async function webmToWav(webmBlob) {
+        const arrayBuffer = await webmBlob.arrayBuffer();
+        const audioContext = new AudioContext();
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+        return new Blob([audioBufferToWav(audioBuffer)], { type: "audio/wav" });
+      }
+
+      function audioBufferToWav(buffer) {
+        const length = buffer.length * 2 + 44;
+        const arrayBuffer = new ArrayBuffer(length);
+        const view = new DataView(arrayBuffer);
+
+        const writeString = (offset, string) => {
+          for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+          }
+        };
+
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + buffer.length * 2, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, buffer.sampleRate, true);
+        view.setUint32(28, buffer.sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeString(36, "data");
+        view.setUint32(40, buffer.length * 2, true);
+
+        let offset = 44;
+        const channelData = buffer.getChannelData(0);
+        for (let i = 0; i < buffer.length; i++) {
+          const sample = Math.max(-1, Math.min(1, channelData[i]));
+          view.setInt16(offset, sample * 0x7fff, true);
+          offset += 2;
+        }
+
+        return arrayBuffer;
+      }
+
+      function blobToBase64(blob) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // === WEBM → WAV (Gemini accepts WAV) ===
+      async function webmToWav(webmBlob) {
+        const arrayBuffer = await webmBlob.arrayBuffer();
+        const audioContext = new AudioContext();
+        const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+        const wavBuffer = audioBufferToWav(audioBuffer);
+        return new Blob([wavBuffer], { type: "audio/wav" });
+      }
+
+      function audioBufferToWav(buffer) {
+        const length = buffer.length * 2 + 44;
+        const arrayBuffer = new ArrayBuffer(length);
+        const view = new DataView(arrayBuffer);
+
+        const writeString = (offset, string) => {
+          for (let i = 0; i < string.length; i++) {
+            view.setUint8(offset + i, string.charCodeAt(i));
+          }
+        };
+
+        writeString(0, "RIFF");
+        view.setUint32(4, 36 + buffer.length * 2, true);
+        writeString(8, "WAVE");
+        writeString(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, buffer.sampleRate, true);
+        view.setUint32(28, buffer.sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeString(36, "data");
+        view.setUint32(40, buffer.length * 2, true);
+
+        let offset = 44;
+        const channelData = buffer.getChannelData(0);
+        for (let i = 0; i < buffer.length; i++) {
+          const sample = Math.max(-1, Math.min(1, channelData[i]));
+          view.setInt16(offset, sample * 0x7fff, true);
+          offset += 2;
+        }
+
+        return arrayBuffer;
+      }
+
+      function blobToBase64(blob) {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // === UPDATE UI ===
+      function updateUI({ text, emotion, confidence }) {
+        transcriptText.textContent = text || "No speech";
+        emotionLabel.textContent = emotion;
+        emotionIcon.textContent =
+          emotionMap[emotion.toLowerCase()]?.icon || "neutral";
+        confidenceFill.style.width = `${confidence}%`;
+        confidenceFill.style.background =
+          emotionMap[emotion.toLowerCase()]?.color || "#94a3b8";
+
+        const time = new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const item = document.createElement("div");
+        item.className = "history-item";
+        item.innerHTML = `<span><strong>${emotion}</strong> (${confidence}%)</span><span>${time}</span>`;
+        historyList.prepend(item);
+        if (historyList.children.length > 5)
+          historyList.removeChild(historyList.lastChild);
+
+        status.textContent = "Done! Speak again.";
+      }
+
+      // === COPY / EXPORT ===
+      function copyText() {
+        const text = transcriptText.innerText;
+        if (text.includes("here...")) return;
+        navigator.clipboard.writeText(text).then(() => {
+          const btn = document.querySelector(".copy-btn");
+          const orig = btn.innerHTML;
+          btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+          btn.style.background = "#10b981";
+          btn.style.borderColor = "#10b981";
+          setTimeout(() => {
+            btn.innerHTML = orig;
+            btn.style.background = "white";
+            btn.style.borderColor = "var(--purple)";
+          }, 1500);
+        });
+      }
+
+      function exportText() {
+        const text = transcriptText.innerText;
+        if (text.includes("here...")) return;
+        const blob = new Blob([text], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `VoxEmotion_${new Date().toISOString().slice(0, 10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      clearBtn.onclick = () => {
+        transcriptText.textContent = "Your spoken words will appear here...";
+        emotionLabel.textContent = "Neutral";
+        emotionIcon.textContent = "neutral";
+        confidenceFill.style.width = "0%";
+        historyList.innerHTML = "";
+        status.textContent = "Cleared!";
+      };
+    </script>
+  </body>
+</html>
